@@ -1,0 +1,70 @@
+---
+title: "Resume Upload Formats: PDF, DOCX, Markdown, and TXT"
+description: "Learn which file formats VoicedIn accepts for Refresh My Resume, how each format is parsed, and how to get the best results from your upload."
+---
+
+VoicedIn's **Refresh My Resume** feature accepts four file formats: PDF, DOCX, Markdown, and plain text. Each format goes through a different parsing path optimized for that file type. If you're starting without any existing resume at all, skip directly to **Build From Scratch** — no upload required.
+
+<CardGroup cols={2}>
+  <Card title="PDF" icon="file-pdf">
+    Parsed using Claude's native AI vision. Best for preserving content across complex layouts.
+  </Card>
+  <Card title="DOCX" icon="file-word">
+    Parsed using python-docx. Best for structured, single-column Word documents.
+  </Card>
+  <Card title="Markdown (.md)" icon="file-code">
+    Read as plain text and structured by Claude. Best for developers with text-based resumes.
+  </Card>
+  <Card title="Plain text (.txt)" icon="file-lines">
+    Read as plain text and structured by Claude. Best for simple, unformatted resume files.
+  </Card>
+</CardGroup>
+
+## PDF
+
+VoicedIn sends your PDF directly to Claude's native vision API, which reads the file as an image rather than extracting raw text. This approach handles layouts that trip up conventional parsers — multiple columns, sidebars, icons, and mixed font sizes.
+
+**Tips for best results:**
+- Use a PDF exported directly from a word processor or resume builder, not a photo scan
+- Scanned image PDFs (where text is not selectable) will still parse, but accuracy may be lower
+- Content is always preserved, even if the exact column order is approximated
+
+<Note>Complex PDFs with two or more columns may have sections reordered during parsing — for example, a sidebar skill list might appear after the main experience section. The content is correct; only the visual grouping may differ. VoicedIn's rewriter reorganizes everything into a clean single-column layout.</Note>
+
+**Recommended max file size:** 10 MB. Larger files may time out during the Claude API call.
+
+## DOCX
+
+VoicedIn uses [python-docx](https://python-docx.readthedocs.io/) to extract text from Word documents before passing it to Claude for structuring. Paragraph-level formatting and table cell content are both captured.
+
+**Tips for best results:**
+- Single-column layouts parse most reliably
+- Tables used for side-by-side layout may be flattened to sequential paragraphs — this is fine for content accuracy
+- Avoid text boxes; content inside them is not extracted by python-docx
+- Save as `.docx` (not the older `.doc` format)
+
+<Tip>If your Word resume uses text boxes for contact details or section headers, copy that content into regular paragraphs before uploading to ensure nothing is missed.</Tip>
+
+## Markdown (.md, .markdown)
+
+Markdown files are read as UTF-8 plain text and passed directly to Claude for structuring. Because Markdown is already well-organized with headings and lists, it typically produces very clean parsing results.
+
+**Tips for best results:**
+- Use standard Markdown headings (`#`, `##`) to separate sections like Experience, Education, and Skills
+- Bullet lists under each job parse cleanly as experience bullets
+- No special preparation needed — just upload the file as-is
+
+## Plain text (.txt)
+
+Plain text files follow the same path as Markdown: read as UTF-8 and structured by Claude. Results depend on how consistently the text is formatted.
+
+**Tips for best results:**
+- Use clear section labels (e.g., `EXPERIENCE`, `EDUCATION`, `SKILLS`) in all-caps or on their own line
+- Separate job entries with blank lines
+- List your most recent experience first — Claude follows standard reverse-chronological conventions
+
+## Build From Scratch (no upload needed)
+
+If you don't have an existing resume file — or if your file is in a format not listed above — use **Build From Scratch** instead. The AI guides you through each section of your resume in a conversation and assembles everything from your answers. No file required.
+
+<Info>Build From Scratch takes about 10–15 minutes and covers profile, work experience, education, and skills. You review the extracted data before the final PDF is generated.</Info>

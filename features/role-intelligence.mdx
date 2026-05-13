@@ -1,0 +1,81 @@
+---
+title: "Role Intelligence: AI-Powered Resume Optimization"
+description: "VoicedIn researches your target role automatically and uses that knowledge to sharpen your resume bullets — without inventing experience you don't have."
+---
+
+Role Intelligence is the feature that separates a generic polish from a targeted rewrite. As soon as you mention your target role in the conversation, VoicedIn runs background research on that role — what it requires, what ATS systems look for, what signals seniority, and what tools come up repeatedly in job postings. That research feeds directly into the questions VoicedIn asks you and the language the AI uses when rewriting your bullets.
+
+The hard guarantee: Role Intelligence only **reframes** experience you've confirmed. It never adds keywords, responsibilities, or achievements that weren't part of your conversation.
+
+## What Role Intelligence surfaces
+
+When VoicedIn researches your target role, it builds a structured profile covering five areas:
+
+<CardGroup cols={2}>
+  <Card title="Responsibility areas" icon="list-check">
+    The core domains hiring managers expect someone in this role to own. VoicedIn uses these to ensure your resume covers the right ground — and to ask follow-up questions if a key area isn't represented in your history.
+  </Card>
+  <Card title="ATS keywords" icon="magnifying-glass">
+    The specific terms applicant tracking systems and recruiters scan for in resumes for this role. VoicedIn weaves these into your bullets when your experience supports them — using your words, not invented ones.
+  </Card>
+  <Card title="Common tools" icon="wrench">
+    Platforms and software that come up frequently for this role. If you've used any of them, VoicedIn will make sure they appear clearly in your skills or bullet points.
+  </Card>
+  <Card title="Seniority signals" icon="chart-line">
+    The phrases, metrics, and scope indicators that distinguish a junior candidate from a senior one for this specific role. VoicedIn uses these to frame your experience at the right level.
+  </Card>
+</CardGroup>
+
+Role Intelligence also generates **targeted probe questions** — follow-up questions specific to your role that VoicedIn asks during the experience section to draw out the accomplishments that actually matter to hiring managers for that position.
+
+## When Role Intelligence activates
+
+Role Intelligence runs in the background automatically — you don't need to enable it or do anything special.
+
+<Tabs>
+  <Tab title="Refresh My Resume">
+    After you answer the first question about your target role, VoicedIn detects the role from your response and begins research in the background. You'll see a brief "Researching [role] requirements…" indicator. By the time you reach the tone and industry questions, the research is complete and already shaping the conversation.
+  </Tab>
+  <Tab title="Build From Scratch">
+    VoicedIn runs research immediately after the **Profile & target role** section is complete. The progress tracker marks the profile section done, then a short research step runs before the experience section begins. This means the experience conversation — where the most important details are collected — is already informed by what hiring managers for your specific role are looking for.
+  </Tab>
+</Tabs>
+
+## How it shapes your resume
+
+Role Intelligence influences your resume in two ways:
+
+**During the conversation:** VoicedIn uses role-specific probe questions to draw out details you might not have thought to mention. For example, for a Senior Customer Success Manager role, it might ask specifically about net revenue retention, QBR cadence, or customer health scoring — because those are the metrics that show up in CSM job descriptions.
+
+**During the rewrite:** The AI uses ATS keywords and seniority signals from the research to choose the most effective phrasing for your bullets. If you said "I helped customers get value from the product," VoicedIn might rewrite that as "Drove product adoption across 80-account portfolio, contributing to 108% NRR" — but only because you confirmed those numbers in the conversation.
+
+<Note>
+  Role Intelligence is an enhancement, not a requirement. If the research step fails or your target role is unusual, VoicedIn falls back gracefully and continues the conversation without it. Your resume will still be polished — it just won't have role-specific keyword optimization.
+</Note>
+
+## The no-fabrication guarantee
+
+VoicedIn's rewrite system enforces a strict rule at every step:
+
+> Keywords are used to **reframe** confirmed experience, never to fabricate it.
+
+In practice, this means:
+
+- If a keyword from the role research matches something you described, VoicedIn uses that keyword.
+- If a keyword has no match in your conversation history, it does not appear in your resume.
+- Metrics, company names, titles, and dates are never invented or approximated beyond what you provided.
+
+This rule is enforced in the AI's instructions, not left to chance. If you ever see something in your resume that you didn't say in the conversation, that's a bug — [report it](https://github.com/hkond17/voicedin/issues).
+
+## Role Intelligence data model
+
+For reference, here are the fields VoicedIn captures during role research:
+
+| Field | Description |
+|---|---|
+| `role` | The normalized role name, e.g. "Senior Customer Success Manager" |
+| `responsibility_areas` | Key domains to cover in the resume and probe during conversation |
+| `ats_keywords` | Terms that should appear in bullets when experience supports them |
+| `common_tools` | Platforms and software common in this role |
+| `seniority_signals` | Phrases and scope indicators that signal the right level |
+| `probe_questions` | Role-specific follow-up questions for the experience section |

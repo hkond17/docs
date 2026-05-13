@@ -1,0 +1,60 @@
+---
+title: "POST /api/build/{id}/generate — Rewrite and Render PDF"
+description: "Trigger the AI rewrite and PDF generation step. Choose a template, then call GET /pdf to download the finished file once this endpoint returns ready: true."
+---
+
+This endpoint runs two steps back-to-back: it rewrites the raw extracted resume using the AI polisher, then renders the result to a PDF using your chosen template. You must call `/extract` successfully before calling this endpoint. Once `ready: true` is returned, the PDF is available at `GET /api/build/{session_id}/pdf`.
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by `POST /api/build/start`.
+</ParamField>
+
+## Request body
+
+<ParamField body="template" type="string" default="classic">
+  The visual template to use when rendering the PDF. Accepted values:
+
+  | Value | Description |
+  | ----- | ----------- |
+  | `classic` | Traditional single-column layout with serif typography. ATS-safe. |
+  | `modern` | Clean two-column layout with accent color. |
+  | `executive` | Spacious, senior-focused layout with a strong header. |
+  | `clean` | Minimal single-column layout with maximum whitespace. |
+</ParamField>
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/build/bld_a1b2c3d4e5f6/generate \
+  --header 'Content-Type: application/json' \
+  --data '{"template": "classic"}'
+```
+
+## Response
+
+<ResponseField name="ready" type="boolean" required>
+  Always `true` when the request succeeds. Means the PDF was generated and is ready to download from `GET /api/build/{session_id}/pdf`.
+</ResponseField>
+
+```json
+{
+  "ready": true
+}
+```
+
+<Note>
+  After receiving `ready: true`, call `GET /api/build/{session_id}/pdf` to download the generated PDF. You can also call `GET /api/build/{session_id}/preview` at any time to display the rendered HTML in an iframe.
+</Note>
+
+<Warning>
+  You must call `POST /api/build/{session_id}/extract` before this endpoint. Calling `/generate` without a prior `/extract` returns a `400` error.
+</Warning>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `400`  | `"Call /extract first"` — `/extract` has not been called yet for this session. |
+| `404`  | `"Session not found"` — the `session_id` does not match an active session. |
+| `503`  | `"Generation failed: <reason>"` — the AI rewrite or PDF render step failed. Retry the request. |

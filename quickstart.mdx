@@ -1,0 +1,77 @@
+---
+title: "Quick Start: Build Your First Resume with VoicedIn"
+description: "Follow these steps to go from nothing to a downloadable, ATS-optimized resume PDF in under 15 minutes — covering both Refresh and Build From Scratch."
+---
+
+VoicedIn runs as a local web app powered by Streamlit. Once it's running in your browser, you choose a workflow, answer the AI coach's questions, and download your finished resume — all without leaving the page. The steps below cover both paths: **Refresh My Resume** for people who have an existing resume to update, and **Build From Scratch** for people starting from zero.
+
+<Note>
+  VoicedIn uses Anthropic's Claude under the hood. You need an Anthropic API key from [console.anthropic.com](https://console.anthropic.com/) to run it. A typical session costs **$0.10–$0.50** depending on how long the conversation runs.
+</Note>
+
+## Before you begin
+
+Make sure you have completed the one-time setup described in the README: installed `uv`, run `uv sync`, installed the Chromium browser with `uv run playwright install chromium`, and added your Anthropic API key to a `.env` file.
+
+If you're using **Refresh My Resume**, have your existing resume file ready. Supported formats are **PDF, DOCX, MD, and TXT**.
+
+## Build your resume
+
+<Steps>
+  <Step title="Start the app">
+    From the project directory, run:
+
+    ```bash
+    uv run streamlit run app.py
+    ```
+
+    Your browser opens automatically to `http://localhost:8501`. If it doesn't, open that URL manually.
+  </Step>
+
+  <Step title="Choose your path">
+    The home screen shows two options. Click the one that fits your situation:
+
+    - **Refresh My Resume** — you have an existing resume (PDF, DOCX, MD, or TXT) that needs updating
+    - **Build From Scratch** — you don't have a resume file and want to build one through conversation
+
+    <Tip>
+      Not sure which to pick? If you have any version of a resume — even years old — use **Refresh My Resume**. It's faster and the AI will modernize it for your target role.
+    </Tip>
+  </Step>
+
+  <Step title="Upload your file (Refresh My Resume only)">
+    If you chose **Refresh My Resume**, you'll see a file upload prompt. Drag your resume file onto it or click to browse. VoicedIn accepts PDF, DOCX, MD, and TXT files.
+
+    Once uploaded, VoicedIn parses the file and opens the chat interface automatically. Skip to the next step.
+
+    If you chose **Build From Scratch**, the conversation starts immediately — no file needed.
+  </Step>
+
+  <Step title="Have the conversation">
+    The AI career coach asks you a series of questions. For **Refresh My Resume**, expect questions about your target role, what's changed since the last version, and any experience you want to emphasize. For **Build From Scratch**, the coach walks through your profile, work history, education, and skills in sequence.
+
+    Type your answers in the chat input at the bottom of the screen and press **Enter** after each one. The conversation takes roughly 5–10 minutes for a refresh, or 10–15 minutes when building from scratch.
+
+    <Info>
+      After you mention your target role, VoicedIn automatically researches what skills and qualifications are typically expected for that position. This happens in the background and shapes how your resume is framed.
+    </Info>
+  </Step>
+
+  <Step title="Trigger the rewrite">
+    **Refresh My Resume:** When the coach has collected enough information, a button labeled **Rewrite my resume** appears below the chat. Click it to start the AI rewrite.
+
+    **Build From Scratch:** When the conversation is complete, VoicedIn extracts your details and shows you a summary on the right side of the screen. Review it, then type **"looks good"** in the chat (or point out anything to correct) to trigger the rewrite.
+  </Step>
+
+  <Step title="Review the preview">
+    Your formatted resume appears in the preview panel on the right side of the screen. Scroll through it to check the layout, phrasing, and content. The preview reflects the ATS-safe classic template VoicedIn uses for all resumes.
+
+    <Warning>
+      If something looks wrong — a job title, date, or skill — go back and start a new session with the corrected information. The current version does not support in-place edits after the rewrite.
+    </Warning>
+  </Step>
+
+  <Step title="Download the PDF">
+    When you're happy with the preview, click the **Download PDF** button that appears below the chat. The file saves to your computer as `resume.pdf`, ready to attach to job applications.
+  </Step>
+</Steps>

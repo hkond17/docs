@@ -1,0 +1,56 @@
+---
+title: "POST /api/intake/{id}/generate — Rewrite and Render PDF"
+description: "Trigger the AI rewrite of the parsed resume using intake answers, then render the result to a PDF. Call this only after the /turn endpoint returns done: true."
+---
+
+Once the intake conversation is complete — indicated by `done: true` from [POST /api/intake/{id}/turn](/api/intake/turn) — call this endpoint to run the full generation pipeline. VoicedIn extracts the structured answers from the conversation, rewrites the resume with ATS-optimized language tailored to the user's target role, and renders the result to a PDF using your chosen template. When the response returns `ready: true`, the PDF is ready to download via [GET /api/intake/{id}/pdf](/api/intake/pdf).
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by [POST /api/intake/start](/api/intake/start).
+</ParamField>
+
+## Request body
+
+<ParamField body="template" type="string" default="classic">
+  The visual template to use when rendering the PDF. Choose based on the user's industry and personal style.
+
+  | Value | Description |
+  | ----- | ----------- |
+  | `classic` | Clean serif layout with warm, traditional formatting. A safe default for most industries. |
+  | `modern` | Contemporary sans-serif design with subtle visual hierarchy. Well-suited to tech and creative roles. |
+  | `executive` | Structured, formal layout emphasizing leadership experience. Suited to senior and C-suite roles. |
+  | `clean` | Minimal, high-whitespace design with a focus on readability. Works well for ATS-first submissions. |
+</ParamField>
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/intake/itk_a1b2c3d4e5f6/generate \
+  --header 'Content-Type: application/json' \
+  --data '{"template": "modern"}'
+```
+
+## Response
+
+<ResponseField name="ready" type="boolean" required>
+  Always `true` when the request succeeds. A `true` value confirms that the PDF has been generated and is available for download at [GET /api/intake/{id}/pdf](/api/intake/pdf).
+</ResponseField>
+
+```json
+{
+  "ready": true
+}
+```
+
+<Warning>
+  You must wait for `done: true` from the `/turn` endpoint before calling `/generate`. Calling `/generate` while the intake conversation is still in progress returns a `400` error.
+</Warning>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `400`  | `"Intake conversation not yet complete"` — the intake conversation has not finished. Continue calling `/turn` until `done: true` before calling this endpoint. |
+| `404`  | `"Session not found"` — the `session_id` is invalid or the session has expired. |
+| `503`  | `"Generation failed: <reason>"` — the AI rewrite or PDF render encountered an error. Retry after a short delay. |

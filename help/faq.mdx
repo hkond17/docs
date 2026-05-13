@@ -1,0 +1,79 @@
+---
+title: "VoicedIn FAQ: Cost, Formats, Privacy, and More"
+description: "Quick answers to common questions about how VoicedIn works, what it costs, what file formats it accepts, and how it keeps your data safe."
+---
+
+VoicedIn works through two distinct paths — **Refresh My Resume** for polishing an existing file and **Build From Scratch** for starting with nothing but a conversation. The questions below cover both paths, along with the AI behavior, pricing, and privacy decisions that shape how the product works.
+
+<AccordionGroup>
+  <Accordion title="How long does the process take?">
+    It depends on which path you choose:
+
+    - **Refresh My Resume** takes about 5–10 minutes. You upload your file, answer a few targeted questions in a short chat, click **Rewrite my resume**, and download your PDF.
+    - **Build From Scratch** takes about 10–15 minutes. The AI walks you through four sections — profile and target role, work experience, education, and skills — then gives you a chance to review the extracted data before generating the final PDF.
+
+    <Tip>Don't close the browser tab mid-session. All session state is held in memory and is lost if you navigate away or refresh.</Tip>
+  </Accordion>
+
+  <Accordion title="What file formats can I upload?">
+    Refresh My Resume accepts four file formats:
+
+    - **PDF** — parsed using Claude's native AI vision, which handles complex multi-column layouts better than traditional text extraction
+    - **DOCX** — parsed using python-docx, which preserves paragraph and table structure before passing text to the AI
+    - **MD / Markdown** — read as plain text and structured by the AI
+    - **TXT** — read as plain text and structured by the AI
+
+    Build From Scratch requires no file upload at all. The entire resume is assembled from your conversation.
+  </Accordion>
+
+  <Accordion title="Is my resume data stored anywhere?">
+    No — your resume content is never saved to disk during parsing, rewriting, or the intake conversation. The only file written to disk is the finished PDF, which is saved locally to the `output/` folder on the machine running VoicedIn. There is no cloud storage and no database. When you close the browser tab, all in-memory session state is gone.
+
+    <Note>The `.gitignore` file deliberately blocks `my_resume.*`, `*.env`, and any file matching `*_resume.pdf` or `*_resume.docx`, so private data cannot be accidentally committed to version control.</Note>
+  </Accordion>
+
+  <Accordion title="How much does it cost to use VoicedIn?">
+    VoicedIn uses the Anthropic Claude API, which you supply via your own API key. A typical full run — parsing, intake conversation, role research, and rewriting — costs **$0.10–$0.50** depending on the length of your resume and conversation. You pay Anthropic directly; there is no separate VoicedIn fee.
+
+    Get an API key at [console.anthropic.com](https://console.anthropic.com/).
+  </Accordion>
+
+  <Accordion title="Can VoicedIn invent experience I don't have?">
+    No. The rewrite prompt has a hard rule against fabricating facts, metrics, or achievements. The AI's job is to polish and clarify the experience you actually described — not to add things you never said. If you didn't mention a metric, none will appear. If you didn't claim a tool, it won't show up.
+
+    <Warning>Role Intelligence — the AI research on your target role's keywords — is used only to reframe confirmed experience in market-standard language. It never introduces experience you did not provide.</Warning>
+  </Accordion>
+
+  <Accordion title="What resume templates are available?">
+    VoicedIn currently offers four templates, all designed to pass through Applicant Tracking Systems without formatting errors:
+
+    - **Classic** — traditional structure with a warm serif feel
+    - **Modern** — clean layout with contemporary typography
+    - **Executive** — structured for senior and leadership-level roles
+    - **Clean** — minimal design with maximum whitespace
+
+    All templates are ATS-safe, meaning they avoid tables, text boxes, headers/footers, and other elements that can confuse resume scanners.
+  </Accordion>
+
+  <Accordion title="Can I use VoicedIn without an existing resume?">
+    Yes. Choose **Build From Scratch** on the home screen. The AI will guide you through your professional history section by section — no file needed. At the end, it shows you a structured summary of everything it captured and lets you correct anything before generating the PDF.
+  </Accordion>
+
+  <Accordion title="What is ATS and why does it matter?">
+    ATS stands for **Applicant Tracking System**. Most employers — particularly larger companies — use ATS software to automatically filter and rank incoming applications before a human ever sees them. Resumes with complex formatting, unusual fonts, or non-standard section headings can fail to parse correctly and get filtered out.
+
+    VoicedIn's templates are built specifically to pass ATS parsing reliably, and the AI rewriter uses role-appropriate keywords to improve how your resume ranks for the roles you're targeting.
+  </Accordion>
+
+  <Accordion title="What is Role Intelligence?">
+    Role Intelligence is VoicedIn's way of researching your target role before rewriting your resume. After you name your target role in the chat, the AI looks up the common responsibilities, ATS keywords, frequently used tools, and seniority signals for that role.
+
+    This research feeds into the rewrite so your bullets use the language hiring managers and ATS systems expect to see — without inventing anything you haven't confirmed.
+  </Accordion>
+
+  <Accordion title="Can I correct information during the conversation?">
+    Yes, in Build From Scratch. After the conversation ends, VoicedIn extracts all the information you shared and shows you a structured summary — name, target role, work history, education, and skills. You can reply with corrections before the final PDF is generated. If you say something like "looks good," the rewrite begins. If you flag an error, VoicedIn updates the extracted data and shows you the summary again.
+
+    In Refresh My Resume, you can clarify or override any detail during the intake chat before clicking **Rewrite my resume**.
+  </Accordion>
+</AccordionGroup>

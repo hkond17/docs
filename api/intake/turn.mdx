@@ -1,0 +1,79 @@
+---
+title: "POST /api/intake/{id}/turn — Send a Conversation Turn"
+description: "Send the user's reply and receive the agent's next question. Call this endpoint repeatedly until the response includes done: true, then proceed to /generate."
+---
+
+Each call to this endpoint represents one exchange in the intake conversation. You send what the user typed or said, and the agent responds with its next question or a confirmation. Repeat this loop until `done` is `true`, which signals that the agent has gathered everything it needs to rewrite the resume. At that point, call [POST /api/intake/{id}/generate](/api/intake/generate) to trigger the rewrite.
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by [POST /api/intake/start](/api/intake/start).
+</ParamField>
+
+## Request body
+
+<ParamField body="message" type="string" required>
+  The user's reply to the agent's most recent question. Send the raw text — do not pre-process or truncate it.
+</ParamField>
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/intake/itk_a1b2c3d4e5f6/turn \
+  --header 'Content-Type: application/json' \
+  --data '{"message": "I am looking for a Senior CSM role at a SaaS company, ideally in fintech."}'
+```
+
+## Response
+
+<ResponseField name="message" type="string" required>
+  The agent's reply. Display this as the next message in your conversation UI.
+</ResponseField>
+
+<ResponseField name="progress" type="object" required>
+  Tracks which sections of the intake the agent has completed. Use this to show a progress indicator in your UI.
+
+  <Expandable title="progress fields">
+    <ResponseField name="target" type="boolean" required>
+      `true` once the user's target role and seniority level have been confirmed.
+    </ResponseField>
+    <ResponseField name="updates" type="boolean" required>
+      `true` once the agent has captured any new experience or role changes since the resume was last updated.
+    </ResponseField>
+    <ResponseField name="prefs" type="boolean" required>
+      `true` once the user's final preferences — such as tone, industries to emphasize or de-emphasize, and any other notes — have been collected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="done" type="boolean" required>
+  `true` when all three `progress` sections are complete and the agent has finished the intake conversation. When `done` is `true`, call [POST /api/intake/{id}/generate](/api/intake/generate) to trigger the AI rewrite and PDF generation. Do not call `/generate` before `done` is `true`.
+</ResponseField>
+
+<ResponseField name="role_intel_fetched" type="boolean" required>
+  `true` if this turn triggered a background lookup of market intelligence for the user's target role. This happens at most once per session, after the agent has enough context to identify the role. The fetched intelligence is used automatically by the rewriter to choose ATS-friendly keywords — you do not need to act on this field.
+</ResponseField>
+
+```json
+{
+  "message": "Got it — Senior CSM at a SaaS fintech company. Have you taken on any new responsibilities or projects since your resume was last updated that we should make sure to include?",
+  "progress": {
+    "target": true,
+    "updates": false,
+    "prefs": false
+  },
+  "done": false,
+  "role_intel_fetched": true
+}
+```
+
+<Note>
+  The agent cleans internal markers from its output before returning `message`, so you can display the string directly without any post-processing.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `404`  | `"Session not found"` — the `session_id` is invalid or the session has expired. |
+| `503`  | `"Agent error: <reason>"` — the AI agent encountered an error processing the turn. Retry after a short delay. |

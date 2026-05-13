@@ -1,0 +1,106 @@
+{
+  "projectType": "saas",
+  "projectName": "VoicedIn",
+  "projectDescription": "VoicedIn is an AI-powered resume builder that creates polished, job-ready PDFs through a guided conversation — no writing skills required.",
+  "theme": "almond",
+  "primaryColor": "#040404",
+  "lightColor": "#d4fb65",
+  "darkColor": "#33183b",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/refresh-resume",
+              "features/build-from-scratch",
+              "features/resume-templates",
+              "features/role-intelligence"
+            ]
+          },
+          {
+            "group": "How It Works",
+            "pages": [
+              "how-it-works/conversation-flow",
+              "how-it-works/ai-rewriting",
+              "how-it-works/pdf-export"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/supported-formats",
+              "help/privacy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Refresh Resume",
+            "pages": [
+              "api/intake/start",
+              "api/intake/turn",
+              "api/intake/generate",
+              "api/intake/pdf",
+              "api/intake/preview"
+            ]
+          },
+          {
+            "group": "Build From Scratch",
+            "pages": [
+              "api/build/start",
+              "api/build/turn",
+              "api/build/extract",
+              "api/build/generate",
+              "api/build/pdf",
+              "api/build/preview"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Refresh My Resume: upload an existing resume, chat with an AI coach, download a polished PDF",
+    "Build From Scratch: no resume needed — just answer questions and VoicedIn builds it from the conversation",
+    "Role intelligence: AI researches target-role keywords and ATS requirements to optimize your resume",
+    "Four resume templates: Classic, Modern, Executive, and Clean",
+    "PDF download with ATS-safe formatting",
+    "Live resume preview as the conversation progresses"
+  ],
+  "publicApiSurface": [
+    "POST /api/intake/start",
+    "POST /api/intake/{id}/turn",
+    "POST /api/intake/{id}/generate",
+    "GET /api/intake/{id}/pdf",
+    "GET /api/intake/{id}/preview",
+    "GET /api/intake/{id}/template-preview",
+    "POST /api/build/start",
+    "POST /api/build/{id}/turn",
+    "POST /api/build/{id}/extract",
+    "POST /api/build/{id}/generate",
+    "GET /api/build/{id}/pdf",
+    "GET /api/build/{id}/preview",
+    "GET /health"
+  ]
+}

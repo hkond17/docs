@@ -1,0 +1,103 @@
+---
+title: "Configure Your Anthropic API Key for VoicedIn"
+description: "VoicedIn uses your Anthropic API key server-side to power all AI features. Learn how to configure it, verify it, and estimate your costs."
+---
+
+VoicedIn does not have its own AI model — it routes every resume conversation and rewrite through the Anthropic Claude API using a key you supply. Because VoicedIn is designed for self-hosted use, there is no per-request authentication between your client and the VoicedIn server. Instead, you configure your Anthropic key once on the server and all API calls use it automatically.
+
+## Getting an Anthropic API key
+
+<Steps>
+  <Step title="Create an account">
+    Go to [console.anthropic.com](https://console.anthropic.com) and sign in or create an account.
+  </Step>
+  <Step title="Generate an API key">
+    Navigate to **API Keys** in the left sidebar and click **Create Key**. Copy the key — it starts with `sk-ant-` and is only shown once.
+  </Step>
+  <Step title="Add credits">
+    Anthropic requires a credit balance before the API accepts requests. Go to **Billing** and add a payment method. A $5 credit covers dozens of full resume flows.
+  </Step>
+</Steps>
+
+## Configuring the key
+
+VoicedIn reads `ANTHROPIC_API_KEY` from a `.env` file in the project root.
+
+<Steps>
+  <Step title="Copy the example file">
+    ```bash
+    cp .env.example .env
+    ```
+  </Step>
+  <Step title="Set your API key">
+    Open `.env` in your editor and replace the placeholder value:
+
+    ```bash .env
+    ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
+    ```
+  </Step>
+  <Step title="Start the server">
+    ```bash
+    uv run uvicorn voicedin.api.main:app --reload --port 8000
+    ```
+
+    The server loads `.env` automatically on startup via `python-dotenv`.
+  </Step>
+</Steps>
+
+<Warning>
+Never commit `.env` to version control. The `.gitignore` already excludes it, but double-check before pushing to a shared repository.
+</Warning>
+
+## Verifying your configuration
+
+The `GET /health` endpoint reports whether the key is present in the server environment:
+
+```bash
+curl http://localhost:8000/health
+```
+
+**Key is configured:**
+
+```json
+{
+  "status": "ok",
+  "api_key_set": true
+}
+```
+
+**Key is missing:**
+
+```json
+{
+  "status": "ok",
+  "api_key_set": false
+}
+```
+
+<Note>
+`api_key_set: false` means the environment variable is not set — it does not validate the key format or check that it has a positive credit balance. If your requests return `503` errors from the AI endpoints, verify the key is correct and that your Anthropic account has available credits.
+</Note>
+
+## No per-request authentication
+
+The VoicedIn API itself has no authentication layer. Any client that can reach the server can call any endpoint. This is intentional for local self-hosted use.
+
+<Info>
+If you expose the server beyond `localhost` — for example on a home lab or small team deployment — put it behind a reverse proxy (such as nginx or Caddy) and add HTTP Basic Auth or an API gateway in front of it.
+</Info>
+
+## Cost estimate
+
+Each full resume flow makes several Claude API calls: one to parse the uploaded resume (Refresh flow only), several turns of the intake conversation, and one final rewrite call.
+
+| Flow | Typical cost |
+|------|-------------|
+| Refresh Resume (short session) | ~$0.10–$0.20 |
+| Refresh Resume (long session) | ~$0.30–$0.50 |
+| Build From Scratch (short session) | ~$0.15–$0.25 |
+| Build From Scratch (long session) | ~$0.35–$0.50 |
+
+<Tip>
+Costs vary with conversation length and resume complexity. Check the **Usage** tab in the Anthropic console to track spending per key.
+</Tip>

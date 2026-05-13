@@ -1,0 +1,42 @@
+---
+title: "GET /api/build/{id}/pdf — Download Resume PDF"
+description: "Download the generated resume as a PDF binary. Call this after POST /generate returns ready: true. Returns raw PDF with Content-Type: application/pdf."
+---
+
+This endpoint streams the generated PDF directly as a binary response. You must call `POST /api/build/{session_id}/generate` and receive `ready: true` before the PDF is available here. The filename in the `Content-Disposition` header is `resume.pdf`.
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by `POST /api/build/start`.
+</ParamField>
+
+## Request
+
+No request body is required.
+
+```bash
+curl --request GET \
+  --url http://localhost:8000/api/build/bld_a1b2c3d4e5f6/pdf \
+  --output resume.pdf
+```
+
+## Response
+
+The response body is a raw PDF binary.
+
+| Header | Value |
+| ------ | ----- |
+| `Content-Type` | `application/pdf` |
+| `Content-Disposition` | `attachment; filename="resume.pdf"` |
+
+<Note>
+  In a browser context, setting the `Accept` header to `application/pdf` and reading the response as a `Blob` lets you trigger a download or display the PDF in an embedded viewer.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `404`  | `"PDF not yet generated"` — `/generate` has not been called, or it did not complete successfully. |
+| `404`  | `"Session not found"` — the `session_id` does not match an active session. |

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "VoicedIn",
+  "theme": "almond",
+  "colors": {
+    "primary": "#040404",
+    "light": "#d4fb65",
+    "dark": "#33183b"
+  },
+  "favicon": "https://media.brand.dev/e18e4712-54e2-4e66-8526-f68283b652f2.jpg",
+  "logo": {
+    "light": "https://media.brand.dev/28b98b1c-b95e-458f-9f32-26234c200751.svg",
+    "dark": "https://media.brand.dev/28b98b1c-b95e-458f-9f32-26234c200751.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/hkond17/voicedin"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/refresh-resume",
+              "features/build-from-scratch",
+              "features/resume-templates",
+              "features/role-intelligence"
+            ]
+          },
+          {
+            "group": "How It Works",
+            "pages": [
+              "how-it-works/conversation-flow",
+              "how-it-works/ai-rewriting",
+              "how-it-works/pdf-export"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/supported-formats",
+              "help/privacy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Refresh Resume",
+            "pages": [
+              "api/intake/start",
+              "api/intake/turn",
+              "api/intake/generate",
+              "api/intake/pdf",
+              "api/intake/preview"
+            ]
+          },
+          {
+            "group": "Build From Scratch",
+            "pages": [
+              "api/build/start",
+              "api/build/turn",
+              "api/build/extract",
+              "api/build/generate",
+              "api/build/pdf",
+              "api/build/preview"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+---
+title: "POST /api/build/start — Start a Build Session"
+description: "Create a new Build From Scratch session and receive the agent's opening message. No file upload required — the agent collects everything through conversation."
+---
+
+Call this endpoint to begin a guided conversation that builds a resume from scratch. The agent opens with a question to get things rolling, and you pass its reply back via the `/turn` endpoint on every subsequent exchange. Store the `session_id` returned here — you'll need it for every other call in this flow.
+
+## Request
+
+No request body is required.
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/build/start
+```
+
+## Response
+
+<ResponseField name="session_id" type="string" required>
+  Unique identifier for this build session. Pass this as a path parameter in all subsequent `/turn`, `/extract`, `/generate`, `/pdf`, and `/preview` calls.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  The agent's opening message. Display this to the user as the first message in the conversation UI.
+</ResponseField>
+
+```json
+{
+  "session_id": "bld_a1b2c3d4e5f6",
+  "message": "Let's build your resume together. What's your name?"
+}
+```
+
+<Note>
+  Save `session_id` immediately. Sessions are held in memory — if the server restarts, the session is lost and you'll need to start over.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `503`  | `"Could not start agent: <reason>"` — the AI agent failed to initialize. Retry after a short delay. |

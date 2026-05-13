@@ -1,0 +1,267 @@
+---
+title: "VoicedIn REST API: Endpoints, Sessions, and Examples"
+description: "A complete reference to VoicedIn's REST API — endpoints, flows, session model, and curl examples for Refresh Resume and Build From Scratch."
+---
+
+VoicedIn exposes a REST API that lets you drive the full resume-building experience programmatically. Every request goes through one of two conversational flows — each backed by its own session — and ends with a downloadable PDF. The server is designed for self-hosted use, so there is no cloud auth layer: just start the server, configure your Anthropic key, and call the endpoints directly.
+
+## Base URL
+
+```
+http://localhost:8000
+```
+
+Start the server with:
+
+```bash
+uv run uvicorn voicedin.api.main:app --reload --port 8000
+```
+
+## All endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Liveness check; reports whether the Anthropic API key is configured |
+| `POST` | `/api/intake/start` | Upload an existing resume and start the Refresh flow |
+| `POST` | `/api/intake/{id}/turn` | Send one conversational turn in a Refresh session |
+| `POST` | `/api/intake/{id}/generate` | Rewrite the resume and render the PDF |
+| `GET` | `/api/intake/{id}/pdf` | Download the generated PDF |
+| `GET` | `/api/intake/{id}/preview` | Fetch rendered HTML for a live preview |
+| `POST` | `/api/build/start` | Start a Build From Scratch session |
+| `POST` | `/api/build/{id}/turn` | Send one conversational turn in a Build session |
+| `POST` | `/api/build/{id}/extract` | Extract structured resume data from the completed conversation |
+| `POST` | `/api/build/{id}/generate` | Rewrite the resume and render the PDF |
+| `GET` | `/api/build/{id}/pdf` | Download the generated PDF |
+| `GET` | `/api/build/{id}/preview` | Fetch rendered HTML for a live preview |
+
+## Content types
+
+All request and response bodies use `application/json`, except for `POST /api/intake/start`, which accepts `multipart/form-data` to carry the uploaded resume file (PDF, DOCX, MD, or TXT).
+
+## Session model
+
+Both flows are session-based. The first call in each flow returns a `session_id` (a UUID). You pass that `session_id` as a path parameter in every subsequent call. Sessions are stored in memory for the lifetime of the server process.
+
+<Note>
+Sessions are not persisted across server restarts. If the process restarts, you must begin a new flow.
+</Note>
+
+## Health check
+
+Before starting a flow, you can verify the server is up and the Anthropic key is configured:
+
+```bash
+curl http://localhost:8000/health
+```
+
+```json
+{
+  "status": "ok",
+  "api_key_set": true
+}
+```
+
+If `api_key_set` is `false`, set your `ANTHROPIC_API_KEY` in `.env` before continuing. See [API Setup](/api/authentication) for details.
+
+## Two flows at a glance
+
+<CardGroup cols={2}>
+  <Card title="Refresh Resume" icon="rotate">
+    Upload an existing resume and let the agent ask targeted questions to update and polish it. Starts with a file upload.
+  </Card>
+  <Card title="Build From Scratch" icon="pen-to-square">
+    No existing resume needed. The agent collects your profile, experience, education, and skills through conversation.
+  </Card>
+</CardGroup>
+
+## Complete flow examples
+
+<Tabs>
+  <Tab title="Refresh Resume">
+
+### 1. Upload your resume and start the session
+
+```bash
+curl -X POST http://localhost:8000/api/intake/start \
+  -F "file=@my_resume.pdf"
+```
+
+```json
+{
+  "session_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "message": "Great, I've read your resume. I can see you're currently a Customer Success Manager at Acme Corp. What role are you targeting in your next move?",
+  "parsed_name": "Jane Smith",
+  "parsed_role": "Customer Success Manager"
+}
+```
+
+### 2. Reply to the agent's questions
+
+Repeat this call for each turn in the conversation. Check `done` to know when to stop.
+
+```bash
+curl -X POST http://localhost:8000/api/intake/a1b2c3d4-e5f6-7890-abcd-ef1234567890/turn \
+  -H "Content-Type: application/json" \
+  -d '{"message": "I am targeting Senior CSM roles at SaaS companies."}'
+```
+
+```json
+{
+  "message": "Got it — Senior CSM at a SaaS company. Have you taken on any new responsibilities or achievements since your resume was last updated?",
+  "progress": {
+    "target": true,
+    "updates": false,
+    "prefs": false
+  },
+  "done": false,
+  "role_intel_fetched": true
+}
+```
+
+<Tip>
+Poll `done` after each turn. When it is `true`, the agent has collected everything it needs and you can call `/generate`.
+</Tip>
+
+### 3. Generate the PDF
+
+```bash
+curl -X POST http://localhost:8000/api/intake/a1b2c3d4-e5f6-7890-abcd-ef1234567890/generate \
+  -H "Content-Type: application/json" \
+  -d '{"template": "classic"}'
+```
+
+```json
+{
+  "ready": true
+}
+```
+
+Available templates: `classic`, `modern`, `executive`, `clean`.
+
+### 4. Download the PDF
+
+```bash
+curl -O -J http://localhost:8000/api/intake/a1b2c3d4-e5f6-7890-abcd-ef1234567890/pdf
+```
+
+### 5. (Optional) Fetch the HTML preview
+
+```bash
+curl http://localhost:8000/api/intake/a1b2c3d4-e5f6-7890-abcd-ef1234567890/preview
+```
+
+```json
+{
+  "html": "<!DOCTYPE html>..."
+}
+```
+
+  </Tab>
+  <Tab title="Build From Scratch">
+
+### 1. Start the session
+
+No file upload needed — the agent opens with an introductory question.
+
+```bash
+curl -X POST http://localhost:8000/api/build/start
+```
+
+```json
+{
+  "session_id": "f7e6d5c4-b3a2-1098-fedc-ba9876543210",
+  "message": "Hi! Let's build your resume from scratch. What's your full name and the role you're targeting?"
+}
+```
+
+### 2. Reply to the agent's questions
+
+The agent guides you through four sections: profile, experience, education, and skills. Each `progress` field goes `true` as the agent marks a section complete.
+
+```bash
+curl -X POST http://localhost:8000/api/build/f7e6d5c4-b3a2-1098-fedc-ba9876543210/turn \
+  -H "Content-Type: application/json" \
+  -d '{"message": "My name is Alex Rivera and I am targeting Product Manager roles."}'
+```
+
+```json
+{
+  "message": "Great, Alex! Tell me about your most recent position — company, title, dates, and what you accomplished there.",
+  "progress": {
+    "profile": true,
+    "experience": false,
+    "education": false,
+    "skills": false
+  },
+  "done": false,
+  "role_intel_fetched": false
+}
+```
+
+### 3. Extract structured data
+
+Once `done` is `true`, call `/extract` to parse the conversation into structured resume data. Review the summary before generating.
+
+```bash
+curl -X POST http://localhost:8000/api/build/f7e6d5c4-b3a2-1098-fedc-ba9876543210/extract
+```
+
+```json
+{
+  "name": "Alex Rivera",
+  "target_role": "Product Manager",
+  "experience": [
+    {
+      "title": "Associate Product Manager",
+      "company": "Startup Inc.",
+      "dates": "2022-01 – Present"
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.S. Computer Science",
+      "institution": "State University"
+    }
+  ],
+  "skills": ["Product roadmapping", "SQL", "Figma", "Agile"]
+}
+```
+
+<Warning>
+You must call `/extract` before `/generate`. Calling `/generate` without first extracting returns a `400` error.
+</Warning>
+
+### 4. Generate the PDF
+
+```bash
+curl -X POST http://localhost:8000/api/build/f7e6d5c4-b3a2-1098-fedc-ba9876543210/generate \
+  -H "Content-Type: application/json" \
+  -d '{"template": "modern"}'
+```
+
+```json
+{
+  "ready": true
+}
+```
+
+### 5. Download the PDF
+
+```bash
+curl -O -J http://localhost:8000/api/build/f7e6d5c4-b3a2-1098-fedc-ba9876543210/pdf
+```
+
+### 6. (Optional) Fetch the HTML preview
+
+```bash
+curl http://localhost:8000/api/build/f7e6d5c4-b3a2-1098-fedc-ba9876543210/preview
+```
+
+```json
+{
+  "html": "<!DOCTYPE html>..."
+}
+```
+
+  </Tab>
+</Tabs>

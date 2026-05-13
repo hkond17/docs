@@ -1,0 +1,48 @@
+---
+title: "Privacy and Data Handling in VoicedIn"
+description: "How VoicedIn handles your resume content, what gets written to disk, what the Anthropic API receives, and how each session stays isolated."
+---
+
+VoicedIn is designed to handle sensitive personal data — your work history, contact details, career goals — with a minimal footprint. No accounts, no cloud storage, no background data collection. This page explains exactly what happens to your information from the moment you upload or start typing to the moment you download your PDF.
+
+## What is stored on disk
+
+The only file VoicedIn writes to disk during a normal session is the generated PDF, saved to the `output/` directory on the machine running VoicedIn. One PDF file is created per session and overwritten on the next run.
+
+Everything else — your uploaded resume file, the parsed resume data, the conversation, and the rewritten resume — lives in memory and is never written to disk.
+
+<Note>The `output/` directory is gitignored. Files matching `*_resume.pdf` and `*_resume.docx` are also blocked by `.gitignore`, so generated files cannot be accidentally committed to version control even if you're working inside a git repository.</Note>
+
+## What happens when you close the browser
+
+All session state is held in memory by the Streamlit server process. When you close your browser tab or refresh the page, that state is gone. There is no way to resume a session after closing — each visit is a fresh start.
+
+<Warning>If you close VoicedIn mid-session before downloading your PDF, your work is lost. Download the PDF before closing the tab.</Warning>
+
+## What the Anthropic API receives
+
+VoicedIn uses the Anthropic Claude API to parse your resume, run the intake conversation, research your target role, and rewrite the final output. This means your resume content — including contact details, work history, and education — is transmitted to Anthropic's API during each of those steps.
+
+Anthropic's standard API terms of service and privacy policy apply to this data. VoicedIn does not add any additional logging or retention on top of what Anthropic's API does by default.
+
+<Info>You supply your own Anthropic API key and interact with the API directly. VoicedIn does not proxy or intercept API calls — the request goes from your machine to Anthropic.</Info>
+
+## Gitignore protections
+
+VoicedIn's `.gitignore` file blocks several categories of sensitive files from being committed:
+
+- `.env` — your Anthropic API key
+- `my_resume.*` — any file named with that prefix (a common name for uploaded resume files)
+- `*_resume.pdf` and `*_resume.docx` — generated output files
+
+These rules are in place so that if you're developing or customizing VoicedIn and run `git add .`, private data cannot make it into a commit.
+
+## No accounts or user profiles
+
+VoicedIn has no account system. There is no login, no user profile, no stored history of past sessions, and no way to retrieve a previous run. Each session is completely isolated from every other session.
+
+## Session isolation
+
+Each browser session gets its own independent state. If two people run VoicedIn at the same time on the same machine, their sessions do not share data. Session state is namespaced per chip (`chip1`, `chip2`) and reset to empty when you click **Back to home**.
+
+<Tip>If you want to run a completely fresh session without restarting the server, click **Back to home** — this clears all chip state — and then start again.</Tip>

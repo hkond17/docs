@@ -1,0 +1,58 @@
+---
+title: "POST /api/intake/start — Upload and Parse Resume"
+description: "Upload a resume file to begin a Refresh session. VoicedIn parses the file and returns a session_id, the agent's first message, and basic parsed metadata."
+---
+
+Call this endpoint to kick off the Refresh My Resume flow. You send a resume file as multipart form data, and VoicedIn parses it — extracting your contact info, job history, and more — then spins up a conversation agent that already knows what's on the page. The response includes a `session_id` you must pass to every subsequent call in the flow, plus the agent's first message ready to display to your user.
+
+## Request
+
+Send the file as `multipart/form-data` with a single field named `file`.
+
+<ParamField body="file" type="file" required>
+  The resume file to parse. Accepted formats: PDF, DOCX, MD, and TXT. PDF files are processed with native AI vision; DOCX files use structural extraction; MD and TXT are read as plain text.
+</ParamField>
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/intake/start \
+  --form file=@my_resume.pdf
+```
+
+## Response
+
+<ResponseField name="session_id" type="string" required>
+  Unique identifier for this intake session. Pass this as a path parameter in all subsequent `/turn`, `/generate`, `/pdf`, and `/preview` calls.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  The agent's opening message. Display this to the user as the first message in your conversation UI. The agent already references details from the parsed resume to signal it has read the file.
+</ResponseField>
+
+<ResponseField name="parsed_name" type="string">
+  The name extracted from the resume's contact section, if present. Use this to personalize your UI before the conversation begins — for example, a greeting like "Ready to refresh your resume, Sarah?"
+</ResponseField>
+
+<ResponseField name="parsed_role" type="string">
+  The job title from the most recent position on the resume, if present. Useful for pre-populating a "current role" display in your UI.
+</ResponseField>
+
+```json
+{
+  "session_id": "itk_a1b2c3d4e5f6",
+  "message": "I've read through your resume, Sarah. Before we dive in, where are you hoping to take your career next — are you targeting a similar Customer Success Manager role, or are you pivoting somewhere?",
+  "parsed_name": "Sarah Chen",
+  "parsed_role": "Customer Success Manager"
+}
+```
+
+<Note>
+  Save `session_id` immediately. Sessions are held in memory — if the server restarts, the session is lost and you will need to start over.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `422`  | `"Could not parse file: <reason>"` — the uploaded file could not be read or was not a supported format. Check the file type and try again. |
+| `503`  | `"Could not start agent: <reason>"` — the AI agent failed to initialize after parsing. Retry after a short delay. |

@@ -1,0 +1,113 @@
+---
+title: "POST /api/build/{id}/extract — Extract Resume Data"
+description: "Parse the completed conversation into structured resume data. Call once done is true, then show the summary for user confirmation before generating."
+---
+
+After the build conversation finishes (`done: true` from `/turn`), call this endpoint to extract everything the agent collected into a structured `BuildSummaryResponse`. Present this summary to the user so they can confirm the data looks right before you trigger the AI rewrite and PDF render via `/generate`.
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by `POST /api/build/start`.
+</ParamField>
+
+## Request
+
+No request body is required.
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/build/bld_a1b2c3d4e5f6/extract
+```
+
+## Response
+
+<ResponseField name="name" type="string">
+  The user's full name as collected during the profile section. `null` if not provided.
+</ResponseField>
+
+<ResponseField name="target_role" type="string">
+  The job title the user is targeting, e.g. `"Senior Customer Success Manager"`. `null` if not provided.
+</ResponseField>
+
+<ResponseField name="experience" type="object[]" required>
+  Work history entries collected during the conversation.
+
+  <Expandable title="properties">
+    <ResponseField name="title" type="string" required>
+      Job title held at this role.
+    </ResponseField>
+    <ResponseField name="company" type="string" required>
+      Name of the employer.
+    </ResponseField>
+    <ResponseField name="dates" type="string" required>
+      Employment period as a formatted string, e.g. `"Jan 2022 – Present"`. Either date may be `?` if not provided.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="education" type="object[]" required>
+  Education history entries collected during the conversation.
+
+  <Expandable title="properties">
+    <ResponseField name="degree" type="string" required>
+      Degree or qualification, e.g. `"B.S. Computer Science"`.
+    </ResponseField>
+    <ResponseField name="institution" type="string" required>
+      Name of the school or university.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="skills" type="string[]" required>
+  Up to the first 10 skills collected. Each item is a plain string, e.g. `"Salesforce"`.
+</ResponseField>
+
+```json
+{
+  "name": "Harini Krishnan",
+  "target_role": "Senior Customer Success Manager",
+  "experience": [
+    {
+      "title": "Customer Success Manager",
+      "company": "Acme Corp",
+      "dates": "Jan 2021 – Present"
+    },
+    {
+      "title": "Account Manager",
+      "company": "Globex",
+      "dates": "Mar 2018 – Dec 2020"
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.A. Communications",
+      "institution": "University of Michigan"
+    }
+  ],
+  "skills": [
+    "Salesforce",
+    "Gainsight",
+    "Stakeholder Management",
+    "QBR Facilitation",
+    "Churn Analysis",
+    "Onboarding",
+    "Zendesk",
+    "SQL",
+    "Looker",
+    "Cross-functional Collaboration"
+  ]
+}
+```
+
+<Note>
+  Show this summary to the user and let them confirm it before calling `/generate`. Once `/generate` runs, the AI rewrites and polishes the resume — it's harder to course-correct after that step.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `400`  | `"Conversation not yet complete"` — `done` has not yet been set to `true` in `/turn`. Keep sending turns until `done: true`. |
+| `404`  | `"Session not found"` — the `session_id` does not match an active session. |
+| `503`  | `"Extraction failed: <reason>"` — the AI extraction step failed. Retry the request. |

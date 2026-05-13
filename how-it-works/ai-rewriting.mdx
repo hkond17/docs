@@ -1,0 +1,90 @@
+---
+title: "How VoicedIn Rewrites and Polishes Your Resume"
+description: "Understand how VoicedIn's AI transforms your raw experience into a polished, ATS-optimized resume — without inventing a single fact."
+---
+
+Once the conversation ends, VoicedIn hands everything to the rewriter — a single, focused AI call that takes your words and makes them sing. The rewriter doesn't ask questions or invent details; it takes exactly what you provided and shapes it into language that resonates with recruiters and ATS systems alike.
+
+## What the rewriter receives
+
+The rewriter works from two inputs:
+
+- **Your resume data** — every job, bullet point, date, education entry, and skill you provided, in its original form
+- **Your intake answers** — your target role, seniority, industries to emphasize or downplay, tone preference, and any notes from the conversation
+
+If role intelligence is available for your target role (a market profile of ATS keywords, common tools, and seniority signals), the rewriter uses it to frame your language — but only where your experience already supports it.
+
+---
+
+## What the rewriter changes
+
+<Steps>
+  <Step title="Bullet points">
+    Every bullet point is rewritten to lead with a strong action verb and follow a "did X so that Y happened" shape wherever your original supports it. Filler is cut. Each role gets 3–5 bullets — the strongest ones if your original had more, with no padding if it had fewer.
+  </Step>
+  <Step title="ATS keyword framing">
+    The rewriter weaves in market-standard language for your target role — terms that ATS systems scan for and that hiring managers recognize. These keywords reframe experience you already described; they are never added to describe experience you didn't have.
+  </Step>
+  <Step title="Professional summary">
+    A 2–3 sentence summary is written (or rewritten) to position you specifically for your target role, grounded in your actual history. It does not repeat your bullet points — it frames the narrative arc of your career.
+  </Step>
+  <Step title="Headline">
+    A short role subtitle — for example, "Senior Customer Success Manager" — is added or refined to appear directly under your name. This is the first thing a recruiter reads and is kept tightly aligned to your target role.
+  </Step>
+  <Step title="Skills ordering">
+    Skills are reordered by relevance to your target role, with the most relevant first. The list is capped at 8 skills — a focused, tight list outperforms a long cluttered one for both ATS parsing and human readability.
+  </Step>
+  <Step title="Date and formatting consistency">
+    Date formats are normalized to a consistent style across all roles and education entries. Company names, titles, and locations are preserved exactly as you provided them.
+  </Step>
+</Steps>
+
+---
+
+## Tone options
+
+Your resume's tone follows the preference you set during the conversation. The default is `warm/narrative`, which works well for most customer-facing and people-oriented roles.
+
+<CardGroup cols={3}>
+  <Card title="Warm / narrative" icon="heart">
+    Human, story-driven, first-person feel without using "I". Implies relationships and mission-fit. Best for CSM, CX, PM, and HR roles.
+  </Card>
+  <Card title="Modern / direct" icon="bolt">
+    Clean, quantified, action-verb-led. Minimal adjectives. Lets results speak for themselves. Works well for technical, ops, and finance roles.
+  </Card>
+  <Card title="Formal / corporate" icon="building">
+    Traditional phrasing, restrained language, no contractions. Suited for legal, government, and senior executive positions.
+  </Card>
+</CardGroup>
+
+<Tip>
+  You can specify your preferred tone during the conversation. If you don't, VoicedIn defaults to warm/narrative — a safe choice for most job seekers.
+</Tip>
+
+---
+
+## The hard guarantee: no invented facts
+
+<Warning>
+  The rewriter is instructed never to add achievements, metrics, titles, dates, or companies that were not in your original resume or conversation. If your original says "improved onboarding," the rewriter will not change it to "improved onboarding by 47%." Every number and outcome in the final resume is one you confirmed.
+</Warning>
+
+This constraint is built into the rewriter at the system level — it is not a setting you can accidentally turn off. VoicedIn's position is that a truthful resume is a stronger resume: fabricated metrics are a liability in interviews and reference checks, not an asset.
+
+---
+
+## The resume data model
+
+The rewriter produces a resume in VoicedIn's canonical structure. Every field maps to what you see in the final PDF:
+
+| Field | What it contains |
+|---|---|
+| `contact` | Name, email, phone, location, LinkedIn, GitHub, website |
+| `headline` | Short role subtitle shown under your name |
+| `summary` | 2–3 sentence professional summary |
+| `experience` | List of roles, each with company, title, dates, location, and bullet points |
+| `education` | Institution, degree, graduation date, honors or notes |
+| `skills` | Up to 8 skills, ordered by relevance to your target role |
+| `certifications` | Any certifications you mentioned during the conversation |
+
+If the rewriter encounters an error — for example, if the model output fails to validate — VoicedIn falls back to your original resume rather than showing a broken result. You'll always have something to work with.

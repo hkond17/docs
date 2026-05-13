@@ -1,0 +1,58 @@
+---
+title: "GET /api/intake/{id}/preview — Resume HTML Preview"
+description: "Fetch the resume rendered as HTML for live preview. Shows parsed resume before /generate, then the rewritten version after. Embed using iframe srcdoc."
+---
+
+This endpoint returns a rendered HTML representation of the resume at any point in the session. Before you call [POST /api/intake/{id}/generate](/api/intake/generate), it shows the resume as parsed from the uploaded file. After generation, it shows the AI-rewritten version. Use it to power a live preview panel in your UI — embed the returned HTML in an iframe with a `srcdoc` attribute so it renders inline without a separate request.
+
+For template comparison during the template selection step, use the companion endpoint `GET /api/intake/{id}/template-preview?template=<name>` described below. That endpoint returns raw HTML directly — not a JSON wrapper — making it ideal for setting `iframe.src` to a data URL or using `srcdoc` with raw template output.
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by [POST /api/intake/start](/api/intake/start).
+</ParamField>
+
+## Response
+
+<ResponseField name="html" type="string" required>
+  The complete rendered HTML of the resume. Embed this string in an iframe using the `srcdoc` attribute to display it inline. The HTML is fully self-contained and includes inline styles from the selected template.
+</ResponseField>
+
+```bash
+curl --request GET \
+  --url http://localhost:8000/api/intake/itk_a1b2c3d4e5f6/preview
+```
+
+```json
+{
+  "html": "<!DOCTYPE html><html><head>...</head><body>...</body></html>"
+}
+```
+
+## Template preview
+
+Use `GET /api/intake/{id}/template-preview` to render the resume with a specific template and receive raw HTML — not JSON. This is designed for the template picker: load each template into its own iframe to show the user a pixel-perfect side-by-side comparison.
+
+<ParamField query="template" type="string" default="classic">
+  The template to render. Accepted values: `classic`, `modern`, `executive`, `clean`. Defaults to `classic` if omitted or unrecognized.
+</ParamField>
+
+```bash
+# Fetch raw HTML for the "executive" template
+curl --request GET \
+  --url "http://localhost:8000/api/intake/itk_a1b2c3d4e5f6/template-preview?template=executive"
+```
+
+The response body is raw HTML with `Content-Type: text/html` — no JSON wrapper. Set it directly as an iframe's `srcdoc` value or write it into a blob URL.
+
+<Note>
+  Both preview endpoints use whichever resume version is currently available for the session: the rewritten resume if `/generate` has been called, or the originally parsed resume otherwise. There is no need to call `/generate` before using preview — you can show the user their parsed resume while the conversation is still in progress.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `404`  | `"Session not found"` — the `session_id` is invalid or the session has expired. |
+| `404`  | `"No resume data yet"` — the session exists but has no resume associated with it. This should not occur after a successful `/start` call. |

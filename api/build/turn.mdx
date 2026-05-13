@@ -1,0 +1,83 @@
+---
+title: "POST /api/build/{id}/turn — Send a Conversation Turn"
+description: "Send one user reply and receive the agent's next question plus progress for all four sections. When done is true, call /extract to get structured data."
+---
+
+Each call to this endpoint advances the conversation by one turn. The agent works through four sections in order — profile, experience, education, and skills — and marks each one complete as you go. Once `done` is `true`, call `/extract` to pull structured resume data from the finished conversation.
+
+## Path parameters
+
+<ParamField path="session_id" type="string" required>
+  The session identifier returned by `POST /api/build/start`.
+</ParamField>
+
+## Request body
+
+<ParamField body="message" type="string" required>
+  The user's reply to the agent's most recent question.
+</ParamField>
+
+```bash
+curl --request POST \
+  --url http://localhost:8000/api/build/bld_a1b2c3d4e5f6/turn \
+  --header 'Content-Type: application/json' \
+  --data '{"message": "I worked at Acme Corp as a Customer Success Manager for three years."}'
+```
+
+## Response
+
+<ResponseField name="message" type="string" required>
+  The agent's reply. Display this to the user as the next message in the conversation UI.
+</ResponseField>
+
+<ResponseField name="progress" type="object" required>
+  Tracks which sections of the resume have been collected. Each field flips to `true` once the agent has finished gathering information for that section.
+
+  <Expandable title="properties">
+    <ResponseField name="profile" type="boolean" required>
+      `true` once name, contact details, and target role are confirmed.
+    </ResponseField>
+    <ResponseField name="experience" type="boolean" required>
+      `true` once all work history has been collected.
+    </ResponseField>
+    <ResponseField name="education" type="boolean" required>
+      `true` once education history has been collected.
+    </ResponseField>
+    <ResponseField name="skills" type="boolean" required>
+      `true` once the skills section is complete.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="done" type="boolean" required>
+  `true` when all four sections are complete and the conversation is ready for extraction. When this is `true`, call `POST /api/build/{session_id}/extract` next.
+</ResponseField>
+
+<ResponseField name="role_intel_fetched" type="boolean" required>
+  `true` on the specific turn when role intelligence was fetched for the user's target role. This happens once, immediately after the profile section completes. You can use this signal to show a "tailoring to your target role" indicator in the UI.
+</ResponseField>
+
+```json
+{
+  "message": "Great. How long were you in that role, and what were your main responsibilities?",
+  "progress": {
+    "profile": true,
+    "experience": false,
+    "education": false,
+    "skills": false
+  },
+  "done": false,
+  "role_intel_fetched": true
+}
+```
+
+<Note>
+  When `done` is `true`, call `POST /api/build/{session_id}/extract` to receive the structured resume data. Do not call `/generate` before `/extract`.
+</Note>
+
+## Errors
+
+| Status | Detail |
+| ------ | ------ |
+| `404`  | `"Session not found"` — the `session_id` does not match an active session. |
+| `503`  | `"Agent error: <reason>"` — the AI agent returned an unexpected error. Retry the same message. |
